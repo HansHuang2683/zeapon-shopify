@@ -1,0 +1,19 @@
+===== SECTION ID: shopify-section-template--21432720818397__swiper_gap_slider_M4ngMF =====
+<link rel="stylesheet" href="//www.ulanzi.com/cdn/shop/t/124/assets/swiper-gap-slider.css?v=5776862743500840541769409854" media="all">
+<link rel="stylesheet" href="//www.ulanzi.com/cdn/shop/t/124/assets/swiper-bundle.min.css?v=6274399383326987271769409856"><div class="swiper-gap-slider-container-template--21432720818397__swiper_gap_slider_M4ngMF page-width" data-collection-name=""><div class="swiper-gap-slider-header flex flex-column align-center">
+    <div class="gap-slider__title">
+      <p class="slider__title-template--21432720818397__swiper_gap_slider_M4ngMF slider__title-content">OUR PURPOSE</p>
+    </div>
+    <div class="gap-slider__subtitle">
+      <p class="slider__subtitle-template--21432720818397__swiper_gap_slider_M4ngMF slider__subtitle-content">Create for Creators</p>
+    </div>
+  </div>
+  <div class="swiper-gap__content w100  flex "><div class="slide-text-content-box w40 flex flex-column align-center justify-center"><fade-in-animate textanimate=".slide__text__title" threshold="0.1" delayfactor="0.1" smoothin="" style="display:none"></fade-in-animate>
+          <div class="slide__text-title w100">
+            
+              <h1 class="slide__text__title slide__text__title-template--21432720818397__swiper_gap_slider_M4ngMF">[SPAN][SPAN][SPAN][SPAN][SPAN][SPAN][SPAN][SPAN][SPAN][SPAN][SPAN][SPAN]</h1>
+            
+          </div><div class="slide__text-des w100">
+            [SPAN]
+          </div></div><div class="apple-retail w60 ">
+      <div class="swiper-con

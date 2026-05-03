@@ -1,0 +1,14 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-page-track-order",
+      "settings": {
+        "title": "Track Your Order",
+        "description": "<p>Enter your tracking number below to check the latest status of your shipment.<\/p>"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

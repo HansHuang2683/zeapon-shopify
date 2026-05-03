@@ -1,0 +1,261 @@
+<style>
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  /* Ulanzi Minimalist Styling */
+  .faqs-container {
+    max-width: 800px; /* Narrower width for optimal reading of Q&As */
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    color: rgb(var(--color-foreground));
+  }
+
+  .faqs-header {
+    text-align: center;
+    margin-bottom: 5rem;
+  }
+
+  .faqs-header h1 {
+    font-size: clamp(2.4rem, 4vw, 3.6rem);
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    letter-spacing: 0;
+  }
+
+  .faqs-header .rte {
+    font-size: 1.6rem;
+    line-height: 1.6;
+    color: rgba(var(--color-foreground), 0.75);
+  }
+
+  /* Accordion Styles */
+  .faq-accordion {
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.1);
+  }
+  
+  .faq-accordion:last-child {
+    border-bottom: none;
+  }
+
+  /* Target native HTML details/summary */
+  .faq-accordion details {
+    width: 100%;
+  }
+
+  .faq-accordion summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2rem 0;
+    cursor: pointer;
+    font-size: 1.6rem;
+    font-weight: 600;
+    line-height: 1.4;
+    transition: color 0.2s ease;
+    /* Remove default triangle in WebKit */
+    list-style: none;
+  }
+
+  /* Remove default triangle in non-WebKit browsers */
+  .faq-accordion summary::-webkit-details-marker {
+    display: none;
+  }
+  
+  .faq-accordion summary:hover {
+    color: rgba(var(--color-foreground), 0.7);
+  }
+
+  /* Icon wrapper */
+  .faq-icon {
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    position: relative;
+    margin-left: 1.5rem;
+    transition: transform 0.3s ease;
+  }
+
+  /* Creates the "Plus" symbol */
+  .faq-icon::before,
+  .faq-icon::after {
+    content: "";
+    position: absolute;
+    background-color: currentColor;
+    border-radius: 1px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  /* Horizontal line of plus */
+  .faq-icon::before {
+    width: 100%;
+    height: 2px;
+  }
+
+  /* Vertical line of plus */
+  .faq-icon::after {
+    height: 100%;
+    width: 2px;
+  }
+
+  /* Animate to "Minus" when expanded */
+  .faq-accordion details[open] summary .faq-icon {
+    transform: rotate(180deg);
+  }
+
+  .faq-accordion details[open] summary .faq-icon::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+    opacity: 0; /* Fade out vertical line to form minus */
+  }
+
+  /* Answer Content */
+  .faq-answer {
+    padding-bottom: 2.5rem;
+    font-size: 1.5rem;
+    line-height: 1.8;
+    color: rgba(var(--color-foreground), 0.85);
+    /* For smooth reveal effect we use CSS animation */
+    animation: slideDown 0.3s ease-out;
+  }
+
+  .faq-answer p {
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+  }
+
+  .faq-answer p:last-child {
+    margin-bottom: 0;
+  }
+
+  .faq-answer a {
+    color: rgb(var(--color-foreground));
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    font-weight: 500;
+  }
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
+
+<div class="faqs-container section-{{ section.id }}-padding">
+  
+  <div class="faqs-header">
+    <h1 class="main-page-title">{{ section.settings.title | escape }}</h1>
+    {%- if section.settings.description != blank -%}
+      <div class="rte">
+        {{ section.settings.description }}
+      </div>
+    {%- endif -%}
+  </div>
+
+  <div class="faqs-list">
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+        {%- when 'accordion' -%}
+          <div class="faq-accordion" {{ block.shopify_attributes }}>
+            <details>
+              <summary>
+                <span class="faq-question-text">{{ block.settings.question | escape }}</span>
+                <span class="faq-icon"></span>
+              </summary>
+              <div class="faq-answer rte">
+                {{ block.settings.answer }}
+              </div>
+            </details>
+          </div>
+      {%- endcase -%}
+    {%- endfor -%}
+  </div>
+
+</div>
+
+{% schema %}
+{
+  "name": "FAQs Page",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Frequently Asked Questions"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Introductory Text",
+      "default": "<p>Find quick answers to common questions about our products, shipping, returns, and more below.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Section Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "accordion",
+      "name": "FAQ Item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "Type your question here?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer",
+          "default": "<p>Provide the answer to the question here. You can include links or rich text.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQs Page"
+    }
+  ]
+}
+{% endschema %}

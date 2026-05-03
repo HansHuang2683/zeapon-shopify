@@ -1,0 +1,386 @@
+<style>
+  .cib-section {
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .cib-wrapper.page-width {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 15px;
+  }
+
+  .cib-block {
+    position: relative;
+    width: 100%;
+    display: block;
+    overflow: hidden;
+    margin-bottom: 0;
+  }
+
+  /* 图片基础样式 */
+  .cib-image {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+  }
+
+  .cib-image-desktop { display: block; }
+  .cib-image-mobile { display: none !important; }
+
+  /* 文本框基础样式 */
+  .cib-text-box {
+    position: absolute;
+    z-index: 2;
+    box-sizing: border-box;
+    padding: 10px; 
+    pointer-events: auto;
+  }
+
+  .cib-heading {
+    margin: 0 0 10px 0;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+
+  .cib-text p {
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  /* --- 移动端响应式 (屏幕小于 768px) --- */
+  @media (max-width: 767px) {
+    .cib-block.has-mobile-image .cib-image-desktop { display: none !important; }
+    .cib-block.has-mobile-image .cib-image-mobile { display: block !important; }
+  }
+</style>
+
+<div class="cib-section" 
+     style="padding-top: {{ section.settings.padding_top }}px; padding-bottom: {{ section.settings.padding_bottom }}px;">
+  
+  <div class="cib-wrapper {% if section.settings.section_width == 'contained' %}page-width{% endif %}">
+    
+    {% for block in section.blocks %}
+      
+      {% assign has_mobile_image = false %}
+      {% if block.settings.image_mobile != blank %}
+        {% assign has_mobile_image = true %}
+      {% endif %}
+
+      <div class="cib-block {% if has_mobile_image %}has-mobile-image{% endif %}" {{ block.shopify_attributes }}>
+        
+        <!-- 图片层 -->
+        {% if block.settings.image != blank %}
+          {{ block.settings.image | image_url: width: 2000 | image_tag: class: 'cib-image cib-image-desktop', loading: 'lazy' }}
+        {% else %}
+          {{ 'lifestyle-2' | placeholder_svg_tag: 'cib-image cib-image-desktop' }}
+        {% endif %}
+
+        {% if has_mobile_image %}
+          {{ block.settings.image_mobile | image_url: width: 800 | image_tag: class: 'cib-image cib-image-mobile', loading: 'lazy' }}
+        {% endif %}
+
+        <!-- 样式控制 -->
+        <style>
+          #cib-text-{{ block.id }}-desktop {
+            display: block;
+            top: {{ block.settings.desktop_pos_y }}%;
+            left: {{ block.settings.desktop_pos_x }}%;
+            transform: translate(-{{ block.settings.desktop_pos_x }}%, -{{ block.settings.desktop_pos_y }}%);
+            width: {{ block.settings.desktop_width }}%;
+            text-align: {{ block.settings.desktop_align }};
+            color: {{ block.settings.desktop_color }};
+          }
+          #cib-text-{{ block.id }}-mobile {
+            display: none;
+            top: {{ block.settings.mobile_pos_y }}%;
+            left: {{ block.settings.mobile_pos_x }}%;
+            transform: translate(-{{ block.settings.mobile_pos_x }}%, -{{ block.settings.mobile_pos_y }}%);
+            width: {{ block.settings.mobile_width }}%;
+            text-align: {{ block.settings.mobile_align }};
+            color: {{ block.settings.mobile_color }};
+          }
+
+          @media (max-width: 767px) {
+            #cib-text-{{ block.id }}-desktop { display: none; }
+            #cib-text-{{ block.id }}-mobile { display: block; }
+          }
+        </style>
+
+        <!-- DESKTOP 专属内容 -->
+        <div id="cib-text-{{ block.id }}-desktop" class="cib-text-box">
+          {% if block.settings.desktop_heading != blank %}
+            <h2 class="cib-heading" style="color: inherit; font-size: {{ block.settings.desktop_heading_size }}px;">
+              {{ block.settings.desktop_heading }}
+            </h2>
+          {% endif %}
+          {% if block.settings.desktop_text != blank %}
+            <div class="cib-text" style="color: inherit; font-size: {{ block.settings.desktop_text_size }}px;">
+              {{ block.settings.desktop_text }}
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- MOBILE 专属内容 -->
+        <div id="cib-text-{{ block.id }}-mobile" class="cib-text-box">
+          {% if block.settings.mobile_heading != blank %}
+            <h2 class="cib-heading" style="color: inherit; font-size: {{ block.settings.mobile_heading_size }}px;">
+              {{ block.settings.mobile_heading }}
+            </h2>
+          {% endif %}
+          {% if block.settings.mobile_text != blank %}
+            <div class="cib-text" style="color: inherit; font-size: {{ block.settings.mobile_text_size }}px;">
+              {{ block.settings.mobile_text }}
+            </div>
+          {% endif %}
+        </div>
+
+      </div>
+    {% endfor %}
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Custom Image Banners",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section Width",
+      "options": [
+        { "value": "full", "label": "Full Width (Edge to Edge)" },
+        { "value": "contained", "label": "Page Width (Contained)" }
+      ],
+      "default": "full"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top Padding",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom Padding",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image_banner",
+      "name": "Image Banner",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Images"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Desktop Image (Required)"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_mobile",
+          "label": "Mobile Image (Optional)",
+          "info": "Portrait image recommended for mobile."
+        },
+        
+        {
+          "type": "header",
+          "content": "🖥️ Desktop Layout Settings",
+          "info": "Controls for screens wider than 768px"
+        },
+        {
+          "type": "text",
+          "id": "desktop_heading",
+          "label": "Desktop Heading",
+          "default": "Main Headline for Desktop"
+        },
+        {
+          "type": "richtext",
+          "id": "desktop_text",
+          "label": "Desktop Description",
+          "default": "<p>Detailed description for desktop users.</p>"
+        },
+        {
+          "type": "range",
+          "id": "desktop_pos_x",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "label": "Horizontal Position (X)",
+          "default": 10
+        },
+        {
+          "type": "range",
+          "id": "desktop_pos_y",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "label": "Vertical Position (Y)",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "desktop_width",
+          "min": 20,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "label": "Text Box Width",
+          "default": 40
+        },
+        {
+          "type": "select",
+          "id": "desktop_align",
+          "label": "Text Alignment",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" },
+            { "value": "right", "label": "Right" }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "color",
+          "id": "desktop_color",
+          "label": "Text Color",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "range",
+          "id": "desktop_heading_size",
+          "min": 20,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "label": "Heading Size",
+          "default": 40
+        },
+        {
+          "type": "range",
+          "id": "desktop_text_size",
+          "min": 12,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Description Size",
+          "default": 18
+        },
+
+
+        {
+          "type": "header",
+          "content": "📱 Mobile Layout Settings",
+          "info": "Controls for screens smaller than 768px"
+        },
+        {
+          "type": "text",
+          "id": "mobile_heading",
+          "label": "Mobile Heading",
+          "default": "Short Headline"
+        },
+        {
+          "type": "richtext",
+          "id": "mobile_text",
+          "label": "Mobile Description",
+          "default": "<p>Concise text for mobile.</p>"
+        },
+        {
+          "type": "range",
+          "id": "mobile_pos_x",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "label": "Horizontal Position (X)",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "mobile_pos_y",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "label": "Vertical Position (Y)",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "mobile_width",
+          "min": 50,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "label": "Text Box Width",
+          "default": 90
+        },
+        {
+          "type": "select",
+          "id": "mobile_align",
+          "label": "Text Alignment",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" },
+            { "value": "right", "label": "Right" }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "color",
+          "id": "mobile_color",
+          "label": "Text Color",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "range",
+          "id": "mobile_heading_size",
+          "min": 16,
+          "max": 50,
+          "step": 1,
+          "unit": "px",
+          "label": "Heading Size",
+          "default": 24
+        },
+        {
+          "type": "range",
+          "id": "mobile_text_size",
+          "min": 12,
+          "max": 30,
+          "step": 1,
+          "unit": "px",
+          "label": "Description Size",
+          "default": 14
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Image Banners",
+      "blocks": [
+        { "type": "image_banner" }
+      ]
+    }
+  ]
+}
+{% endschema %}

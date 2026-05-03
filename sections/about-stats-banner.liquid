@@ -1,0 +1,76 @@
+<style>
+  .stats-banner-wrapper {
+    background-color: #ffffff;
+    padding: 6rem 2rem;
+    margin: 4rem 0;
+  }
+
+  .stats-banner-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  @media screen and (min-width: 750px) {
+    .stats-banner-wrapper {
+      padding: 8rem 4rem;
+      margin: 6rem 0;
+    }
+  }
+
+  .stats-banner-text {
+    font-size: clamp(2rem, 3vw, 3rem);
+    font-weight: 700;
+    line-height: 1.3;
+    color: rgb(var(--color-foreground));
+    margin: 0;
+    max-width: 800px;
+  }
+
+  .stats-banner-subtext {
+    font-size: clamp(1.4rem, 1.5vw, 1.6rem);
+    color: rgba(var(--color-foreground), 0.7);
+    margin-top: 1rem;
+    font-weight: 500;
+  }
+</style>
+
+<div class="stats-banner-wrapper">
+  <div class="stats-banner-container">
+    {%- if section.settings.text != blank -%}
+      <h2 class="stats-banner-text">{{ section.settings.text | escape }}</h2>
+    {%- endif -%}
+    {%- if section.settings.subtext != blank -%}
+      <p class="stats-banner-subtext">{{ section.settings.subtext | escape }}</p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "About Stats Banner",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Main Text",
+      "default": "Empowering Every Creator, Elevating Every Story."
+    },
+    {
+      "type": "text",
+      "id": "subtext",
+      "label": "Subtext",
+      "default": "Trusted by 10M+ Globally"
+    }
+  ],
+  "presets": [
+    {
+      "name": "About Stats Banner"
+    }
+  ]
+}
+{% endschema %}

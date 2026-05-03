@@ -1,0 +1,324 @@
+<style>
+  /* The outermost spacer that takes up actual page scroll height */
+  .timeline-pin-spacer {
+    position: relative;
+    width: 100%;
+  }
+
+  /* The actual pinned container (viewport size) */
+  .timeline-pinned-container {
+    position: relative;
+    width: 100%;
+    height: 100vh; /* Takes full screen while pinned */
+    overflow: hidden;
+    background-color: #f7f7f7; /* Light theme background */
+  }
+
+  /* Fixed Background Image inside the pinned container (Dynamic Array) */
+  .timeline-pinned-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+    opacity: 0; /* All hidden by default, JS handles fade in */
+    transition: opacity 0.6s ease-in-out;
+  }
+  
+  /* Initial active background */
+  .timeline-pinned-bg.is-active {
+    opacity: 0.15; /* Maintain light theme readability */
+  }
+
+  /* Fixed Header Title inside pinned container */
+  .timeline-pinned-header {
+    position: absolute;
+    top: 15%;
+    right: 5%;
+    z-index: 3;
+    color: rgb(var(--color-foreground)); /* Dark text */
+    text-align: right;
+  }
+
+  @media screen and (min-width: 990px) {
+    .timeline-pinned-header {
+      right: 15%;
+    }
+  }
+
+  .timeline-pinned-header h2 {
+    font-size: clamp(3rem, 5vw, 4rem);
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* The scrolling track of years */
+  .timeline-scroll-track {
+    position: absolute;
+    top: 0;
+    left: 5%;
+    width: 90%;
+    height: 100%; 
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    padding-top: 50vh; 
+    padding-bottom: 50vh; 
+  }
+
+  @media screen and (min-width: 990px) {
+    .timeline-scroll-track {
+      left: max(5%, calc((100vw - 1170px) / 2)); /* align to 1170px grid */
+      width: 50%;
+    }
+  }
+
+  .timeline-year-block {
+    position: relative;
+    padding: 10rem 0 10rem 4rem;
+    border-left: 2px solid rgba(0, 0, 0, 0.1); /* Darker track line */
+  }
+
+  /* Active line overlay (drawn by GSAP) */
+  .timeline-year-block::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -2px; /* cover the border-left */
+    width: 2px;
+    height: 0%; /* animates 0 to 100 */
+    background-color: #e91d24; /* Ulanzi red */
+    transition: height 0.3s ease;
+  }
+
+  .timeline-year-block.is-active::before {
+    height: 100%;
+  }
+
+  /* The glowing red dot */
+  .timeline-dot {
+    position: absolute;
+    left: -9px; /* center on the 2px line */
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: transparent;
+    border: 2px solid rgba(0,0,0,0.2);
+    transition: all 0.3s ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .timeline-year-block.is-active .timeline-dot {
+    border-color: #e91d24;
+  }
+
+  .timeline-dot::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #e91d24;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .timeline-year-block.is-active .timeline-dot::after {
+    opacity: 1;
+  }
+
+  .timeline-year-title {
+    font-size: clamp(4rem, 8vw, 8rem);
+    font-weight: 800;
+    color: rgba(var(--color-foreground), 0.2); /* Dim by default */
+    margin: 0;
+    transition: color 0.4s ease;
+    line-height: 1;
+  }
+
+  .timeline-year-block.is-active .timeline-year-title {
+    color: rgb(var(--color-foreground)); /* Dark when active */
+  }
+
+  .timeline-year-desc {
+    font-size: 1.8rem;
+    line-height: 1.6;
+    color: rgba(var(--color-foreground), 0.8);
+    margin-top: 2rem;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: all 0.4s ease;
+  }
+
+  .timeline-year-block.is-active .timeline-year-desc {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+</style>
+
+<div class="timeline-pin-spacer" id="timeline-section-{{ section.id }}">
+  <div class="timeline-pinned-container">
+    
+    <!-- Render all background images absolutely positioned -->
+    {%- for block in section.blocks -%}
+      {%- if block.settings.bg_image != blank -%}
+        <img 
+          class="timeline-pinned-bg {% if forloop.first %}is-active{% endif %}" 
+          id="timeline-bg-{{ block.id }}"
+          src="{{ block.settings.bg_image | image_url: width: 2000 }}" 
+          alt="Milestones Background {{ block.settings.year | escape }}"
+          loading="lazy"
+        >
+      {%- else -%}
+        <!-- Fallback or empty placeholder if no image -->
+        <div class="timeline-pinned-bg {% if forloop.first %}is-active{% endif %}" id="timeline-bg-{{ block.id }}"></div>
+      {%- endif -%}
+    {%- endfor -%}
+
+    <div class="timeline-pinned-header">
+      <h2>{{ section.settings.heading | escape }}</h2>
+    </div>
+
+    <!-- The inner scrolling track -->
+    <div class="timeline-scroll-track">
+      {%- for block in section.blocks -%}
+        <div class="timeline-year-block" data-bg-id="timeline-bg-{{ block.id }}" {{ block.shopify_attributes }}>
+          <div class="timeline-dot"></div>
+          <h3 class="timeline-year-title">{{ block.settings.year | escape }}</h3>
+          {%- if block.settings.description != blank -%}
+            <p class="timeline-year-desc">{{ block.settings.description | escape }}</p>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    
+    const initTimelinePinnedGSAP = () => {
+      if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
+        setTimeout(initTimelinePinnedGSAP, 50);
+        return;
+      }
+
+      const sectionId = "#timeline-section-{{ section.id }}";
+      const pinnedContainer = document.querySelector(`${sectionId} .timeline-pinned-container`);
+      const scrollTrack = document.querySelector(`${sectionId} .timeline-scroll-track`);
+      const blocks = gsap.utils.toArray(`${sectionId} .timeline-year-block`);
+      const backgrounds = gsap.utils.toArray(`${sectionId} .timeline-pinned-bg`);
+
+      const trackHeight = scrollTrack.scrollHeight;
+      const moveDistance = trackHeight - window.innerHeight;
+
+      // 1. Pin the container and translate the track up as user scrolls
+      let tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionId,
+          start: "top top", 
+          end: `+=${moveDistance * 2}`, // Scroll down 2x the move distance for smooth pacing
+          pin: true, 
+          scrub: 1, 
+        }
+      });
+
+      tl.to(scrollTrack, {
+        y: -moveDistance,
+        ease: "none"
+      });
+
+      // 2. Add observers for active states and background switching
+      blocks.forEach((block) => {
+        ScrollTrigger.create({
+          trigger: block,
+          containerAnimation: tl,
+          // Trigger when the center of the block reaches the center of the viewport
+          start: "center center+=100", 
+          end: "center center-=100", 
+          toggleClass: "is-active",
+          onEnter: () => activateBackground(block),
+          onEnterBack: () => activateBackground(block)
+        });
+      });
+
+      function activateBackground(activeBlock) {
+        const targetBgId = activeBlock.getAttribute('data-bg-id');
+        
+        backgrounds.forEach(bg => {
+          if (bg.id === targetBgId) {
+            bg.classList.add('is-active');
+          } else {
+            bg.classList.remove('is-active');
+          }
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        ScrollTrigger.refresh();
+      });
+    };
+
+    initTimelinePinnedGSAP();
+  });
+</script>
+
+{% schema %}
+{
+  "name": "About Timeline Pinned",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "OUR MILESTONES"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "year",
+      "name": "Milestone Year",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "bg_image",
+          "label": "Background Image (Optional)",
+          "info": "This image will slowly crossfade in when this year is scrolled into view."
+        },
+        {
+          "type": "text",
+          "id": "year",
+          "label": "Year",
+          "default": "2024"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "About Timeline Pinned",
+      "blocks": [
+        { "type": "year" },
+        { "type": "year" },
+        { "type": "year" }
+      ]
+    }
+  ]
+}
+{% endschema %}

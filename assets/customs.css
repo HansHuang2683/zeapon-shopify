@@ -1,0 +1,67 @@
+/* =========================================
+   Ulanzi Style Custom CSS (Refined V2)
+   只针对 Primary 和 Secondary 按钮，不误伤图标
+   ========================================= */
+
+/* --- 1. 定义哪些是需要变身的“主按钮” --- */
+/* 包括：主按钮类、产品页加购、结账、Newsletter订阅、以及轮播图里的按钮 */
+.button--primary, 
+.product-form__submit, 
+.shopify-payment-button__button--unbranded, 
+.cart__checkout-button,
+.newsletter-form__button,
+.banner__buttons .button { 
+  background-color: #000000 !important;   /* 强制黑底 */
+  color: #ffffff !important;              /* 强制白字 */
+  border-radius: 50px !important;         /* 胶囊圆角 */
+  border: none !important;                /* 无边框 */
+  font-weight: 700 !important;            /* 加粗 */
+  text-transform: capitalize !important;  /* 首字母大写 */
+  letter-spacing: 0.5px !important;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1) !important;
+  transition: all 0.3s ease !important;   
+  opacity: 1 !important;
+  min-width: 120px;                       /* 保证按钮有最小宽度 */
+  min-height: 46px;                       /* 保证按钮有最小高度 */
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* --- 2. 定义“次级按钮” (保持风格统一) --- */
+.button--secondary {
+  background-color: #000000 !important;   /* 同样设为黑色 */
+  color: #ffffff !important;
+  border-radius: 50px !important;
+  border: none !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1) !important;
+  /* 修复次级按钮默认的透明背景问题 */
+  --alpha-button-background: 1 !important;
+  --alpha-button-border: 0 !important;
+}
+
+/* --- 3. 鼠标悬停动效 (Hover) --- */
+.button--primary:hover, 
+.product-form__submit:hover, 
+.shopify-payment-button__button--unbranded:hover, 
+.cart__checkout-button:hover,
+.newsletter-form__button:hover,
+.banner__buttons .button:hover,
+.button--secondary:hover {
+  background-color: #333333 !important;   /* 悬停变深灰 */
+  color: #ffffff !important;
+  transform: translateY(-3px) !important; /* 上浮 */
+  box-shadow: 0 8px 15px rgba(0,0,0,0.2) !important;
+}
+
+/* --- 4. 清理默认样式的干扰线 --- */
+.button--primary::after, 
+.button--secondary::after,
+.product-form__submit::after,
+.banner__buttons .button::after {
+  box-shadow: none !important;
+  border: none !important;
+  display: none !important;
+}
+

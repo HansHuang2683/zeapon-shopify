@@ -1,0 +1,145 @@
+{
+    "sections": {
+        "hero": {
+            "type": "about-hero-gsap",
+            "settings": {
+                "text": "Create for Creators"
+            }
+        },
+        "purpose": {
+            "type": "about-purpose-swiper",
+            "blocks": {
+                "vision": {
+                    "type": "card",
+                    "settings": {
+                        "title": "Vision",
+                        "text": "Empowering Global Creators: With You Every Step from Idea to Masterpiece."
+                    }
+                },
+                "mission": {
+                    "type": "card",
+                    "settings": {
+                        "title": "Mission",
+                        "text": "Our mission is to continually innovate, creating products that solve real problems."
+                    }
+                },
+                "values": {
+                    "type": "card",
+                    "settings": {
+                        "title": "Values",
+                        "text": "Harmony in diversity, understanding one another, Everyone is the business owner; the culture of product managers."
+                    }
+                }
+            },
+            "block_order": [
+                "vision",
+                "mission",
+                "values"
+            ],
+            "settings": {
+                "heading": "OUR PURPOSE",
+                "subheading": "Create for Creators",
+                "description": "<p>Our vision is a brand that transforms surplus into shared blessings, offering products that are more than tools—they are conduits for creativity and beauty.</p>"
+            }
+        },
+        "stats": {
+            "type": "about-stats-gsap",
+            "settings": {
+                "heading": "Ulanzi Today",
+                "number_1": 10,
+                "label_1": "M+ Users",
+                "number_2": 100,
+                "label_2": "+ Countries",
+                "number_3": 600,
+                "label_3": "+ Patents"
+            }
+        },
+        "timeline": {
+            "type": "about-timeline-pinned",
+            "blocks": {
+                "y1": {
+                    "type": "year",
+                    "settings": {
+                        "year": "2015-2018",
+                        "description": "Achieved a leading position in AliExpress's Camera & Photo category."
+                    }
+                },
+                "y2": {
+                    "type": "year",
+                    "settings": {
+                        "year": "2019-2020",
+                        "description": "Expanded globally and launched the innovative multi-functional cages."
+                    }
+                },
+                "y3": {
+                    "type": "year",
+                    "settings": {
+                        "year": "2022",
+                        "description": "Established independent R&D centers."
+                    }
+                },
+                "y4": {
+                    "type": "year",
+                    "settings": {
+                        "year": "2025",
+                        "description": "Our Journey Continues."
+                    }
+                }
+            },
+            "block_order": [
+                "y1",
+                "y2",
+                "y3",
+                "y4"
+            ],
+            "settings": {
+                "heading": "OUR MILESTONES"
+            }
+        },
+        "ecosystem": {
+            "type": "about-ecosystem-grid",
+            "blocks": {
+                "f22": {
+                    "type": "item",
+                    "settings": {
+                        "title": "F22 Quick Release"
+                    }
+                },
+                "f38": {
+                    "type": "item",
+                    "settings": {
+                        "title": "F38 Quick Release"
+                    }
+                },
+                "uka": {
+                    "type": "item",
+                    "settings": {
+                        "title": "Uka Ecology"
+                    }
+                },
+                "cka": {
+                    "type": "item",
+                    "settings": {
+                        "title": "Cka Ecology"
+                    }
+                }
+            },
+            "block_order": [
+                "f22",
+                "f38",
+                "uka",
+                "cka"
+            ],
+            "settings": {
+                "heading": "Quick Release Ecosystem"
+            }
+        }
+    },
+    "order": [
+        "hero",
+        "purpose",
+        "stats",
+        "timeline",
+        "ecosystem"
+    ]
+}

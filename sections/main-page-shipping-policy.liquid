@@ -1,0 +1,295 @@
+<style>
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  /* Ulanzi Minimalist Styling */
+  .shipping-policy-container {
+    max-width: 1000px; /* Constrain width for readability like Ulanzi */
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    color: rgb(var(--color-foreground));
+  }
+
+  .shipping-policy-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .shipping-policy-header h1 {
+    font-size: clamp(2.4rem, 4vw, 3.6rem);
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    letter-spacing: 0;
+  }
+
+  .shipping-policy-header .rte {
+    font-size: 1.6rem;
+    line-height: 1.6;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  /* Block Styles */
+  .shipping-block {
+    margin-bottom: 4rem;
+  }
+
+  .shipping-block:last-child {
+    margin-bottom: 0;
+  }
+
+  .shipping-block-title {
+    font-size: clamp(2rem, 3vw, 2.4rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    letter-spacing: 0.05em;
+  }
+
+  .shipping-block-title.center {
+    text-align: center;
+  }
+
+  .shipping-block-title.left {
+    text-align: left;
+  }
+
+  .shipping-block-text {
+    font-size: 1.5rem;
+    line-height: 1.8;
+  }
+
+  .shipping-block-text p {
+    margin-bottom: 1.5rem;
+  }
+
+  .shipping-block-text p:last-child {
+    margin-bottom: 0;
+  }
+
+  .shipping-block-text.center {
+    text-align: center;
+  }
+
+  .shipping-block-text.left {
+    text-align: left;
+  }
+
+  /* Table Specific Styles */
+  .table-wrapper {
+    width: 100%;
+    overflow-x: auto; /* Enable horizontal scrolling on mobile */
+    -webkit-overflow-scrolling: touch;
+    margin-top: 2rem;
+  }
+
+  table.shipping-table,
+  .table-wrapper table {
+    width: 100% !important;
+    min-width: 600px !important;
+    border-collapse: collapse !important;
+    text-align: center !important;
+    font-size: 1.4rem !important;
+    border: 1px solid #d4d4d4 !important;
+  }
+
+  table.shipping-table th,
+  .table-wrapper table th {
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    padding: 1.5rem 1rem !important;
+    border: 1px solid #d4d4d4 !important;
+    background-color: rgba(var(--color-foreground), 0.02) !important;
+  }
+
+  table.shipping-table td,
+  .table-wrapper table td {
+    padding: 1.5rem 1rem !important;
+    border: 1px solid #d4d4d4 !important;
+    line-height: 1.5 !important;
+  }
+
+  /* Notice styling within RTE */
+  .shipping-block-text strong, .shipping-block-text b {
+    font-weight: 700;
+  }
+</style>
+
+<div class="shipping-policy-container section-{{ section.id }}-padding">
+  
+  <div class="shipping-policy-header">
+    <h1 class="main-page-title">{{ section.settings.title | escape }}</h1>
+    {%- if section.settings.description != blank -%}
+      <div class="rte">
+        {{ section.settings.description }}
+      </div>
+    {%- endif -%}
+  </div>
+
+  <div class="shipping-blocks">
+    {%- for block in section.blocks -%}
+      <div class="shipping-block" {{ block.shopify_attributes }}>
+        
+        {%- case block.type -%}
+          {%- when 'text_block' -%}
+            {%- if block.settings.title != blank -%}
+              <h2 class="shipping-block-title {{ block.settings.title_alignment }}">
+                {{ block.settings.title | escape }}
+              </h2>
+            {%- endif -%}
+            
+            {%- if block.settings.text != blank -%}
+              <div class="shipping-block-text rte {{ block.settings.text_alignment }}">
+                {{ block.settings.text }}
+              </div>
+            {%- endif -%}
+            
+          {%- when 'table_block' -%}
+            {%- if block.settings.title != blank -%}
+              <h2 class="shipping-block-title {{ block.settings.title_alignment | default: 'center' }}">
+                {{ block.settings.title | escape }}
+              </h2>
+            {%- endif -%}
+            
+            {%- if block.settings.table_html != blank -%}
+              <div class="table-wrapper">
+                {{ block.settings.table_html | replace: '<table', '<table class="shipping-table"' }}
+              </div>
+            {%- endif -%}
+            
+        {%- endcase -%}
+        
+      </div>
+    {%- endfor -%}
+  </div>
+
+</div>
+
+{% schema %}
+{
+  "name": "Shipping Policy",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Shipping Policy"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Introductory Text",
+      "default": "<p>Our goal is to provide you with the best shipping options, no matter where you live.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Section Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text_block",
+      "name": "Text Section",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Section Heading",
+          "default": "ORDER CONFIRMATION"
+        },
+        {
+          "type": "select",
+          "id": "title_alignment",
+          "label": "Heading Alignment",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Body Text",
+          "default": "<p>Add your policy details here.</p>"
+        },
+        {
+          "type": "select",
+          "id": "text_alignment",
+          "label": "Text Alignment",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" }
+          ],
+          "default": "center"
+        }
+      ]
+    },
+    {
+      "type": "table_block",
+      "name": "Table Section",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Section Heading (Optional)",
+          "info": "Leave blank if the table doesn't need a heading above it."
+        },
+        {
+          "type": "select",
+          "id": "title_alignment",
+          "label": "Heading Alignment",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "html",
+          "id": "table_html",
+          "label": "Table HTML",
+          "info": "Paste standard HTML table formatting here. It will automatically be styled.",
+          "default": "<table><thead><tr><th>Column 1</th><th>Column 2</th></tr></thead><tbody><tr><td>Data 1</td><td>Data 2</td></tr></tbody></table>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shipping Policy"
+    }
+  ]
+}
+{% endschema %}

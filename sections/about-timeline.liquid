@@ -1,0 +1,264 @@
+<style>
+  .timeline-wrapper {
+    position: relative;
+    width: 100%;
+    color: #ffffff; /* Default text color on dark bg */
+    overflow: hidden;
+  }
+
+  /* Background Image Setup */
+  .timeline-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+  }
+
+  /* Dark Overlay to make text readable */
+  .timeline-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4); 
+    z-index: 2;
+  }
+
+  /* Main Container */
+  .timeline-container {
+    position: relative;
+    z-index: 3;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 8rem 2rem;
+  }
+
+  /* Header inside Timeline */
+  .timeline-header {
+    text-align: right;
+    margin-bottom: 6rem;
+  }
+
+  .timeline-header h2 {
+    font-size: clamp(2.4rem, 4vw, 3.6rem);
+    font-weight: 700;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin: 0;
+  }
+
+  /* The actual timeline structure */
+  .timeline-track {
+    position: relative;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  /* Vertical Line */
+  .timeline-track::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    background-color: rgba(255, 255, 255, 0.3);
+    transform: translateX(-50%);
+  }
+
+  /* Timeline Items */
+  .timeline-item {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 8rem;
+  }
+
+  .timeline-item:last-child {
+    margin-bottom: 0;
+  }
+
+  /* The alternating content blocks */
+  .timeline-content {
+    width: 45%; /* leaves 10% gap in middle */
+    position: relative;
+  }
+
+  .timeline-item:nth-child(odd) .timeline-content {
+    margin-right: auto;
+    text-align: left;
+    padding-right: 4rem;
+  }
+
+  .timeline-item:nth-child(even) .timeline-content {
+    margin-left: auto;
+    text-align: left;
+    padding-left: 4rem;
+  }
+
+  /* The Node Circle */
+  .timeline-node {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: transparent;
+    border: 2px solid #e91d24; /* Ulanzi Red */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .timeline-node::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background-color: #e91d24;
+    border-radius: 50%;
+  }
+
+  /* Typography */
+  .timeline-year {
+    font-size: clamp(3rem, 6vw, 6rem);
+    font-weight: 800;
+    margin: 0 0 1rem 0;
+    line-height: 1;
+    color: #ffffff;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+  }
+
+  .timeline-desc {
+    font-size: 1.6rem;
+    line-height: 1.6;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+    max-width: 350px;
+  }
+
+  /* Mobile Responsive */
+  @media screen and (max-width: 767px) {
+    .timeline-track::before {
+      left: 1rem;
+    }
+    
+    .timeline-node {
+      left: 1rem;
+    }
+
+    .timeline-content {
+      width: 100%;
+    }
+
+    .timeline-item:nth-child(odd) .timeline-content,
+    .timeline-item:nth-child(even) .timeline-content {
+      margin-left: 0;
+      margin-right: 0;
+      padding-left: 4rem;
+      padding-right: 0;
+    }
+    
+    .timeline-header {
+      text-align: center;
+    }
+  }
+</style>
+
+<div class="timeline-wrapper">
+
+  {%- if section.settings.bg_image != blank -%}
+    <img 
+      class="timeline-bg" 
+      src="{{ section.settings.bg_image | image_url: width: 2000 }}" 
+      alt="Timeline Background"
+      loading="lazy"
+    >
+  {%- else -%}
+    <!-- Solid color fallback if no image -->
+    <div class="timeline-bg" style="background-color: #2b2b2b;"></div>
+  {%- endif -%}
+
+  <div class="timeline-overlay"></div>
+
+  <div class="timeline-container">
+    
+    <div class="timeline-header">
+      <h2>{{ section.settings.heading | escape }}</h2>
+    </div>
+
+    <div class="timeline-track">
+      {%- for block in section.blocks -%}
+        <div class="timeline-item" {{ block.shopify_attributes }}>
+          <div class="timeline-node"></div>
+          <div class="timeline-content">
+            <h3 class="timeline-year">{{ block.settings.year | escape }}</h3>
+            {%- if block.settings.description != blank -%}
+              <p class="timeline-desc">{{ block.settings.description | escape }}</p>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "About Timeline",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "OUR MILESTONES"
+    },
+    {
+      "type": "image_picker",
+      "id": "bg_image",
+      "label": "Background Image",
+      "info": "Upload a large landscape image. A dark overlay will be applied automatically."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "milestone",
+      "name": "Milestone Event",
+      "settings": [
+        {
+          "type": "text",
+          "id": "year",
+          "label": "Year or Title",
+          "default": "2024"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Describe the milestone achieved in this year."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "About Timeline",
+      "blocks": [
+        { "type": "milestone" },
+        { "type": "milestone" }
+      ]
+    }
+  ]
+}
+{% endschema %}

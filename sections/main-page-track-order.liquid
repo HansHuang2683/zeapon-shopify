@@ -1,0 +1,185 @@
+<link rel="stylesheet" href="{{ 'component-track-order.css' | asset_url }}" media="print" onload="this.media='all'">
+<noscript>{{ 'component-track-order.css' | asset_url | stylesheet_tag }}</noscript>
+
+<div class="page-width tracking-page-wrapper section-{{ section.id }}-padding">
+  <div class="tracking-page-header center">
+    <h1 class="main-page-title page-title h0">
+      {{ section.settings.title | escape }}
+    </h1>
+    {%- if section.settings.description != blank -%}
+      <div class="tracking-page-description rte">
+        {{ section.settings.description }}
+      </div>
+    {%- endif -%}
+  </div>
+
+  <div class="tracking-form-container">
+    <div class="tracking-input-wrapper">
+      <div class="tracking-input-box">
+        <input 
+          type="text" 
+          id="YQNum" 
+          class="tracking-input"
+          maxlength="50" 
+          placeholder="{{ section.settings.input_placeholder }}"
+          required
+        >
+      </div>
+      <button 
+        type="button" 
+        class="button button--primary tracking-btn" 
+        onclick="doTrack()"
+      >
+        <span>{{ section.settings.button_text }}</span>
+      </button>
+    </div>
+    
+    {%- if section.settings.support_text != blank -%}
+      <div class="tracking-support-text">
+        {{ section.settings.support_text }}
+      </div>
+    {%- endif -%}
+  </div>
+
+  <!-- 17track 渲染目标 -->
+  <div id="YQContainer" class="tracking-result-container"></div>
+</div>
+
+<script type="text/javascript" src="//www.17track.net/externalcall.js"></script>
+<script type="text/javascript">
+  function doTrack() {
+    var num = document.getElementById("YQNum").value;
+    if(num === ""){
+      alert("{{ section.settings.error_text }}"); 
+      return;
+    }
+    
+    // 显示加载状态（可选）
+    var btn = document.querySelector('.tracking-btn');
+    btn.classList.add('loading');
+    
+    try {
+      YQV5.trackSingle({
+        //必须，指定悬浮位置的元素ID。
+        YQ_ContainerId:"YQContainer",
+        //可选，指定查询结果高度，最大为800px，默认为560px。
+        YQ_Height:560,
+        //可选，指定UI语言，默认根据浏览器自动识别。
+        YQ_Fc:"0",
+        //可选，指定UI语言，默认根据浏览器自动识别。
+        YQ_Lang:"en",
+        //必须，指定要查询的单号。
+        YQ_Num:num,
+        YQ_Theme: "{{ section.settings.theme_color }}"
+      });
+    } catch(e) {
+      console.error("Tracking Error:", e);
+    } finally {
+      btn.classList.remove('loading');
+    }
+  }
+
+  // 支持回车键查询
+  document.getElementById("YQNum").addEventListener("keypress", function(event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      doTrack();
+    }
+  });
+</script>
+
+{% style %}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "Track Your Order",
+  "tag": "section",
+  "class": "section track-order-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Track Your Order"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Enter your tracking number below to check the latest status of your shipment.</p>"
+    },
+    {
+      "type": "text",
+      "id": "input_placeholder",
+      "label": "Input Placeholder",
+      "default": "Enter your tracking number"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "TRACK"
+    },
+    {
+      "type": "text",
+      "id": "error_text",
+      "label": "Empty Input Error Message",
+      "default": "Please enter a valid tracking number."
+    },
+    {
+      "type": "richtext",
+      "id": "support_text",
+      "label": "Support Text",
+      "default": "<p>Need help? Contact us at <a href='mailto:support@example.com'>support@example.com</a></p>"
+    },
+    {
+      "type": "color",
+      "id": "theme_color",
+      "label": "17track Theme Color",
+      "default": "#000000",
+      "info": "Color hex code for tracking result widget (e.g. #000000)"
+    },
+    {
+      "type": "header",
+      "content": "Section Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "Track Your Order"
+    }
+  ]
+}
+{% endschema %}

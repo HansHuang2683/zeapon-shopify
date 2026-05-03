@@ -1,0 +1,381 @@
+{%- comment -%}
+  Custom Product Tabs Group (Auto-Refresh Variant Support)
+  Style: Modern Tech / Minimalist / Consistent Fonts
+  Feature: Section Rendering API for AJAX updates
+{%- endcomment -%}
+
+<style>
+  /* --- 容器与布局 --- */
+  .custom-tabs-section {
+    margin: 60px 0;
+    font-family: inherit; 
+    color: inherit;
+    transition: opacity 0.3s ease; /* 用于加载时的淡入淡出 */
+  }
+  
+  .custom-tabs-section.loading {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .custom-tabs-wrapper {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* --- Tab 导航栏 --- */
+  .custom-tabs-header {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    border-bottom: 2px solid #e5e5e5;
+    margin-bottom: 35px;
+    gap: 40px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .custom-tabs-header::-webkit-scrollbar { display: none; }
+
+  .custom-tab-btn {
+    background: none;
+    border: none;
+    padding: 15px 0;
+    font-family: inherit; 
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .custom-tab-btn:hover { color: rgba(0, 0, 0, 0.8); }
+  .custom-tab-btn.active { color: currentColor; }
+
+  .custom-tab-btn::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .custom-tab-btn.active::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  /* --- 内容区域 --- */
+  .custom-tab-content {
+    display: none;
+    line-height: 1.75;
+    font-size: 15px;
+    color: inherit;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  
+  .custom-tab-content.active {
+    display: block;
+    animation: contentFadeUp 0.5s forwards; 
+  }
+
+  @keyframes contentFadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .custom-tab-content.rte h1, 
+  .custom-tab-content.rte h2, 
+  .custom-tab-content.rte h3,
+  .custom-tab-content.rte h4 { 
+      font-family: inherit; margin-top: 1.5em; margin-bottom: 0.8em; color: inherit;
+  }
+  .custom-tab-content.rte ul { padding-left: 20px; }
+
+  /* --- Manual 下载卡片 --- */
+  .manual-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #f8f8f8;
+    border: 1px solid #e5e5e5;
+    border-radius: 6px;
+    padding: 25px 30px;
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+
+  .manual-card:hover { border-color: #ccc; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+
+  .manual-info h4 { margin: 0 0 5px 0; font-family: inherit; font-size: 16px; font-weight: 600; color: inherit; }
+  .manual-info p { margin: 0; font-family: inherit; font-size: 13px; opacity: 0.7; }
+
+  .manual-download-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      background-color: #000;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 2px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: all 0.3s ease;
+      min-width: 160px;
+  }
+
+  .manual-download-btn:hover { background-color: #333; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.2); color: #fff; }
+  .manual-download-btn svg { margin-right: 10px; width: 16px; height: 16px; fill: currentColor; transition: transform 0.3s ease; }
+  .manual-download-btn:hover svg { transform: translateY(2px); }
+
+  @media (max-width: 600px) {
+    .manual-card { flex-direction: column; text-align: center; gap: 20px; padding: 20px; }
+    .manual-download-btn { width: 100%; }
+  }
+</style>
+
+<div class="custom-tabs-section" id="section-{{ section.id }}" data-section-id="{{ section.id }}">
+  <div id="tabs-wrapper-{{ section.id }}" class="custom-tabs-wrapper">
+    
+    <!-- Tab 导航栏 -->
+    <div class="custom-tabs-header">
+      <button class="custom-tab-btn active" data-target="tab-desc-{{ section.id }}">Description</button>
+      <button class="custom-tab-btn" data-target="tab-packing-{{ section.id }}">Packing list</button>
+      <button class="custom-tab-btn" data-target="tab-shipping-{{ section.id }}">Shipping & Return</button>
+      <button class="custom-tab-btn" data-target="tab-manual-{{ section.id }}">Manual</button>
+    </div>
+
+    <!-- 1. Description Tab -->
+    <div id="tab-desc-{{ section.id }}" class="custom-tab-content rte active">
+      {{ product.description }}
+    </div>
+
+    <!-- 2. Packing List Tab (Auto-Updated) -->
+    <div id="tab-packing-{{ section.id }}" class="custom-tab-content rte">
+      {%- assign current_variant = product.selected_or_first_available_variant -%}
+      {%- assign variant_packing = current_variant.metafields.custom.packing_list -%}
+      {%- assign product_packing = product.metafields.custom.packing_list -%}
+
+      {% if variant_packing != blank %}
+        {{ variant_packing | metafield_tag }}
+      {% elsif product_packing != blank %}
+        {{ product_packing | metafield_tag }}
+      {% else %}
+        <p style="opacity: 0.5; font-style:italic;">Content is coming soon.</p>
+      {% endif %}
+    </div>
+
+    <!-- 3. Shipping & Return Tab -->
+    <div id="tab-shipping-{{ section.id }}" class="custom-tab-content rte">
+      {% if section.settings.shipping_content != blank %}
+        {{ section.settings.shipping_content }}
+      {% else %}
+        <p>Shipping & Return policy content goes here.</p>
+      {% endif %}
+    </div>
+
+    <!-- 4. Manual Tab (Auto-Updated) -->
+    <div id="tab-manual-{{ section.id }}" class="custom-tab-content">
+      {%- assign variant_manual = current_variant.metafields.custom.manual_file -%}
+      {%- assign parent_manual = product.metafields.custom.product_manual -%}
+
+      {%- assign final_url = "" -%}
+      {%- assign file_title = "User Manual" -%}
+      {%- assign file_desc = "PDF Document / English" -%}
+
+      {%- if variant_manual != blank -%}
+        {%- assign final_url = variant_manual.value.url -%}
+        {%- assign file_title = current_variant.title | append: " - User Manual" -%}
+      {%- elsif parent_manual != blank -%}
+        {%- assign final_url = parent_manual.value.url -%}
+        {%- assign file_title = product.title | append: " - User Manual" -%}
+      {%- endif -%}
+
+      {%- if final_url != blank -%}
+        <div class="manual-card">
+          <div class="manual-info">
+            <h4>{{ file_title }}</h4>
+            <p>{{ file_desc }}</p>
+          </div>
+          <a href="{{ final_url }}" class="manual-download-btn" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-5 4h10v2H7v-2z"/></svg>
+            Download PDF
+          </a>
+        </div>
+      {%- else -%}
+        <div class="manual-card" style="justify-content: center; background: #fafafa;">
+          <p style="opacity: 0.5;">No manual available for this model currently.</p>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const sectionId = "{{ section.id }}";
+    const containerId = `section-${sectionId}`;
+    let lastVariant = new URLSearchParams(window.location.search).get('variant');
+
+    // 1. 初始化 Tabs 逻辑 (封装成函数以便刷新后再次调用)
+    function initTabs() {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      const buttons = container.querySelectorAll('.custom-tab-btn');
+      const contents = container.querySelectorAll('.custom-tab-content');
+
+      // 恢复之前的 Active 状态 (如果需要) 或默认第一个
+      let activeFound = false;
+      buttons.forEach(btn => {
+        if (btn.classList.contains('active')) activeFound = true;
+        
+        // 移除旧的监听器防止重复 (Clone Node hack 或简单判断)
+        // 这里为了简单，我们假设每次 render 都是新的 DOM
+        btn.onclick = function(e) {
+          e.preventDefault();
+          
+          buttons.forEach(b => b.classList.remove('active'));
+          contents.forEach(c => c.classList.remove('active'));
+          
+          this.classList.add('active');
+          this.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+
+          const targetId = this.getAttribute('data-target');
+          const targetContent = document.getElementById(targetId);
+          if(targetContent) targetContent.classList.add('active');
+        };
+      });
+
+      if (!activeFound && buttons.length > 0) {
+        buttons[0].click();
+      }
+    }
+
+    // 2. 监听 URL 变化 (变体切换检测)
+    function checkUrlChange() {
+      const currentParams = new URLSearchParams(window.location.search);
+      const currentVariant = currentParams.get('variant');
+
+      if (currentVariant && currentVariant !== lastVariant) {
+        lastVariant = currentVariant;
+        refreshSection(currentVariant);
+      }
+    }
+
+    // 3. 使用 Section Rendering API 刷新内容
+    function refreshSection(variantId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      container.classList.add('loading');
+
+      // 构建请求 URL: /products/product-handle?variant=123&section_id=xxx
+      const url = `${window.location.pathname}?variant=${variantId}&section_id=${sectionId}`;
+
+      fetch(url)
+        .then(response => response.text())
+        .then(responseText => {
+          // 解析返回的 HTML
+          const parser = new DOMParser();
+          const newDoc = parser.parseFromString(responseText, 'text/html');
+          
+          // 提取新内容 (注意：Shopify API 返回的是带有 id="shopify-section-xxx" 的完整块)
+          // 我们只需要内部的 .custom-tabs-wrapper
+          const newContent = newDoc.querySelector('.custom-tabs-wrapper');
+          const oldContent = container.querySelector('.custom-tabs-wrapper');
+
+          if (newContent && oldContent) {
+            // 记住当前激活的是第几个 Tab
+            const activeIndex = Array.from(oldContent.querySelectorAll('.custom-tab-btn')).findIndex(btn => btn.classList.contains('active'));
+            
+            // 替换内容
+            oldContent.innerHTML = newContent.innerHTML;
+
+            // 恢复激活的 Tab
+            const newButtons = container.querySelectorAll('.custom-tab-btn');
+            const newContents = container.querySelectorAll('.custom-tab-content');
+            
+            if (activeIndex >= 0 && newButtons[activeIndex]) {
+              newButtons.forEach(b => b.classList.remove('active'));
+              newContents.forEach(c => c.classList.remove('active'));
+              
+              newButtons[activeIndex].classList.add('active');
+              const targetId = newButtons[activeIndex].getAttribute('data-target');
+              const targetContent = document.getElementById(targetId);
+              if(targetContent) targetContent.classList.add('active');
+            } else {
+              initTabs(); // 如果出错，重置
+            }
+            
+            // 重新绑定点击事件
+            initTabs();
+          }
+        })
+        .catch(err => console.error('Failed to refresh custom tabs:', err))
+        .finally(() => {
+          container.classList.remove('loading');
+        });
+    }
+
+    // 启动
+    document.addEventListener('DOMContentLoaded', initTabs);
+    
+    // 监听 URL 变化的“笨办法” (但最有效) - 轮询 + History API Patch
+    // 很多主题切换变体时不触发标准事件，轮询是最稳妥的
+    setInterval(checkUrlChange, 500); 
+
+    // 如果主题使用了 pushState，也可以尝试监听
+    window.addEventListener('popstate', checkUrlChange);
+
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Custom Product Tabs (Pro)",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content Config"
+    },
+    {
+       "type": "paragraph",
+       "content": "Tabs 2 (Packing List) & 4 (Manual) are now AUTO-LINKED to metafields."
+    },
+    {
+       "type": "paragraph",
+       "content": "No Liquid code needed. Just upload data to Metafields in the backend."
+    },
+    {
+      "type": "header",
+      "content": "Tab 3: Shipping & Return"
+    },
+    {
+      "type": "richtext",
+      "id": "shipping_content",
+      "label": "Shipping Policy Content",
+      "default": "<p>Add your shipping and return policy here.</p>"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Product Tabs (Pro)"
+    }
+  ]
+}
+{% endschema %}

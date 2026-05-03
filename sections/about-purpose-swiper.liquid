@@ -1,0 +1,406 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+{%- comment -%} Section-scoped ID prevents ANY theme CSS interference {%- endcomment -%}
+
+<style>
+  /* ====================================================
+     ALL STYLES SCOPED TO THIS SECTION ID TO PREVENT
+     SHOPIFY THEME CSS OVERRIDES
+     ==================================================== */
+
+  #purpose-{{ section.id }} {
+    background-color: #f7f7f7;
+    padding: 10rem 0 12rem 0;
+    width: 100%;
+    /* overflow:hidden clips the peeking slide, so we DON'T hide it here */
+    overflow: visible;
+  }
+
+  /* A clipping ancestor to prevent page-level horizontal scroll */
+  #purpose-{{ section.id }} .clip-wrapper { overflow: hidden; }
+
+  #purpose-{{ section.id }} .purpose-header {
+    text-align: center;
+    margin-bottom: 8rem;
+    padding: 0 2rem;
+  }
+
+  #purpose-{{ section.id }} .purpose-heading {
+    font-size: clamp(2.4rem, 4vw, 3.6rem);
+    font-weight: 700;
+    margin: 0 0 1rem 0;
+  }
+
+  #purpose-{{ section.id }} .purpose-subheading {
+    font-size: clamp(1.6rem, 2vw, 2rem);
+    opacity: 0.6;
+    margin: 0;
+  }
+
+  /* Main 2-column layout */
+  #purpose-{{ section.id }} .purpose-layout {
+    display: flex;
+    flex-direction: column;
+    max-width: 1170px;
+    margin: 0 auto;
+    padding-left: 2rem;
+    gap: 4rem;
+  }
+
+  @media (min-width: 990px) {
+    #purpose-{{ section.id }} .purpose-layout {
+      flex-direction: row;
+      align-items: center;
+      gap: 5rem;
+    }
+  }
+
+  /* LEFT: text + nav */
+  #purpose-{{ section.id }} .purpose-left {
+    flex-shrink: 0;
+    width: 100%;
+  }
+
+  @media (min-width: 990px) {
+    #purpose-{{ section.id }} .purpose-left {
+      width: 340px; /* fixed px so right slider has maximum breathing room */
+    }
+  }
+
+  #purpose-{{ section.id }} .purpose-description {
+    font-size: clamp(1.5rem, 1.8vw, 1.8rem);
+    line-height: 1.8;
+    margin-bottom: 3rem;
+  }
+
+  #purpose-{{ section.id }} .purpose-desc-word {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  /* NAV ARROWS */
+  #purpose-{{ section.id }} .purpose-nav {
+    display: flex;
+    gap: 1.2rem;
+    align-items: center;
+  }
+
+  #purpose-{{ section.id }} .purpose-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #111;
+    color: #fff;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  #purpose-{{ section.id }} .purpose-btn:hover {
+    background: #e91d24;
+    transform: scale(1.08);
+  }
+
+  #purpose-{{ section.id }} .purpose-btn.disabled {
+    opacity: 0.25;
+    pointer-events: none;
+  }
+
+  /* RIGHT: slider */
+  #purpose-{{ section.id }} .purpose-right {
+    /* Take all remaining space */
+    flex: 1;
+    min-width: 0; /* important: prevents flex blowout */
+    /* Clip horizontally so the peeking slide doesn't create scrollbar
+       but vertically we let it breathe */
+    overflow: hidden;
+  }
+
+  /* SWIPER CONTAINER */
+  #purpose-{{ section.id }} .swiper {
+    /* Override any theme setting that clamps swiper */
+    overflow: visible !important;
+    width: 100% !important;
+  }
+
+  /* SWIPER WRAPPER — must be flex row */
+  #purpose-{{ section.id }} .swiper-wrapper {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+  }
+
+  /* SWIPER SLIDE — aspect-ratio lives HERE so all cards are identical height
+     regardless of the source image's natural dimensions.            */
+  #purpose-{{ section.id }} .swiper-slide {
+    border-radius: 2rem;
+    overflow: hidden;
+    position: relative;
+    flex-shrink: 0; /* required by Swiper */
+    /* 9:16 portrait — width is set by Swiper JS via slidesPerView */
+    aspect-ratio: 9 / 16;
+  }
+
+  /* IMAGE fills the slide absolutely so it never distorts the container */
+  #purpose-{{ section.id }} .swiper-slide .card-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s ease;
+  }
+
+  /* Placeholder when no image */
+  #purpose-{{ section.id }} .swiper-slide .card-placeholder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: #222;
+  }
+
+  /* Subtle scale on the active slide */
+  #purpose-{{ section.id }} .swiper-slide-active .card-img {
+    transform: scale(1.04);
+  }
+
+  /* CARD OVERLAY gradient + text */
+  #purpose-{{ section.id }} .card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 55%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 3.5rem;
+    color: #fff;
+  }
+
+  #purpose-{{ section.id }} .card-title {
+    font-size: clamp(2.4rem, 3.5vw, 3.6rem);
+    font-weight: 800;
+    margin: 0 0 0.8rem 0;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.5);
+    line-height: 1.2;
+  }
+
+  #purpose-{{ section.id }} .card-desc {
+    font-size: 1.5rem;
+    line-height: 1.6;
+    margin: 0;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+
+  #purpose-{{ section.id }} .swiper-slide-active .card-desc,
+  #purpose-{{ section.id }} .swiper-slide:hover .card-desc {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.15s;
+  }
+
+  /* Non-active slides slightly dimmed to emphasise the active one */
+  #purpose-{{ section.id }} .swiper-slide:not(.swiper-slide-active) {
+    opacity: 0.65;
+    transition: opacity 0.4s ease;
+  }
+  #purpose-{{ section.id }} .swiper-slide-active { opacity: 1; }
+</style>
+
+<div id="purpose-{{ section.id }}" class="clip-wrapper">
+  <div class="purpose-header">
+    <h2 class="purpose-heading">{{ section.settings.heading | escape }}</h2>
+    <p class="purpose-subheading">{{ section.settings.subheading | escape }}</p>
+  </div>
+
+  <div class="purpose-layout">
+
+    <!-- LEFT: text + buttons -->
+    <div class="purpose-left">
+      <div class="purpose-description">
+        {{ section.settings.description }}
+      </div>
+
+      <div class="purpose-nav">
+        <button class="purpose-btn" id="p-prev-{{ section.id }}" aria-label="Previous slide">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button class="purpose-btn" id="p-next-{{ section.id }}" aria-label="Next slide">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- RIGHT: Swiper -->
+    <div class="purpose-right">
+      <div class="swiper swiper-purpose-{{ section.id }}">
+        <div class="swiper-wrapper">
+          {%- for block in section.blocks -%}
+            <div class="swiper-slide" {{ block.shopify_attributes }}>
+              {%- if block.settings.image != blank -%}
+                <img
+                  class="card-img"
+                  src="{{ block.settings.image | image_url: width: 900 }}"
+                  alt="{{ block.settings.image.alt | escape }}"
+                  width="{{ block.settings.image.width }}"
+                  height="{{ block.settings.image.height }}"
+                  loading="lazy"
+                >
+              {%- else -%}
+                <div class="card-placeholder"></div>
+              {%- endif -%}
+
+              <div class="card-overlay">
+                <h3 class="card-title">{{ block.settings.title | escape }}</h3>
+                <p class="card-desc">{{ block.settings.text | escape }}</p>
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" defer></script>
+<script>
+(function() {
+  function initPurposeSwiper() {
+    if (typeof Swiper === 'undefined') {
+      return setTimeout(initPurposeSwiper, 60);
+    }
+
+    var swiper = new Swiper('.swiper-purpose-{{ section.id }}', {
+      // Show 1 full card + peek of next one
+      slidesPerView: 1.15,
+      spaceBetween: 24,
+      speed: 700,
+      grabCursor: true,
+      watchSlidesProgress: true,
+
+      // No autoplay — user clicks the buttons
+      autoplay: false,
+
+      // Use our custom buttons
+      navigation: {
+        prevEl: '#p-prev-{{ section.id }}',
+        nextEl: '#p-next-{{ section.id }}',
+        disabledClass: 'disabled'
+      },
+
+      breakpoints: {
+        750: { slidesPerView: 1.18, spaceBetween: 28 },
+        990: { slidesPerView: 1.25, spaceBetween: 36 }
+      }
+    });
+  }
+
+  // Run after Swiper script loads
+  document.addEventListener('DOMContentLoaded', initPurposeSwiper);
+
+  // GSAP text animation
+  function initGSAP() {
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
+      return setTimeout(initGSAP, 60);
+    }
+
+    // Wrap each word in a span so we can stagger-animate them
+    var descEl = document.querySelector('#purpose-{{ section.id }} .purpose-description p');
+    if (descEl) {
+      var words = descEl.innerText.trim().split(/\s+/);
+      descEl.innerHTML = words.map(function(w) {
+        return '<span class="purpose-desc-word">' + w + ' </span>';
+      }).join('');
+    }
+
+    gsap.to('#purpose-{{ section.id }} .purpose-desc-word', {
+      scrollTrigger: {
+        trigger: '#purpose-{{ section.id }}',
+        start: 'top 65%'
+      },
+      opacity: 1,
+      y: 0,
+      duration: 0.55,
+      stagger: 0.025,
+      ease: 'power2.out'
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', initGSAP);
+})();
+</script>
+
+{% schema %}
+{
+  "name": "About Purpose Swiper",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "OUR PURPOSE"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Sub-heading",
+      "default": "Create for Creators"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Left column text",
+      "default": "<p>Our vision is a brand that transforms surplus into shared blessings, offering products that are more than tools—they are conduits for creativity and beauty.</p>"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Slide Card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Portrait image (9:16 ratio recommended)"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Card title",
+          "default": "Vision"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Card description"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "About Purpose Swiper",
+      "blocks": [
+        { "type": "card" },
+        { "type": "card" },
+        { "type": "card" }
+      ]
+    }
+  ]
+}
+{% endschema %}

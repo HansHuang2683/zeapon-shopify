@@ -1,0 +1,158 @@
+<style>
+  .hero-gsap-wrapper {
+    position: relative;
+    width: 100%;
+    height: 80vh; /* immersive height */
+    overflow: hidden;
+    background-color: #000;
+  }
+
+  .hero-gsap-bg, .hero-gsap-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 120%; /* Extra height for parallax */
+    object-fit: cover;
+    z-index: 1;
+    opacity: 0.8; 
+    transform-origin: center center;
+  }
+
+  .hero-gsap-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    text-align: center;
+    width: 100%;
+    padding: 0 2rem;
+  }
+
+  .hero-gsap-text {
+    font-size: clamp(3rem, 6vw, 7rem);
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.05em;
+    margin: 0;
+    text-transform: uppercase;
+    /* initial state for GSAP */
+    opacity: 0; 
+    transform: translateY(30px);
+  }
+
+  @media screen and (min-width: 750px) {
+    .hero-gsap-wrapper {
+      height: 90vh;
+    }
+  }
+</style>
+
+<div class="hero-gsap-wrapper" id="hero-gsap-{{ section.id }}">
+  
+  {%- if section.settings.video != blank -%}
+    {{ section.settings.video | video_tag: class: 'hero-gsap-video', autoplay: true, loop: true, muted: true, controls: false }}
+  {%- elsif section.settings.image != blank -%}
+    <img 
+      class="hero-gsap-bg" 
+      src="{{ section.settings.image | image_url: width: 2000 }}" 
+      alt="Hero Background"
+      loading="eager"
+    >
+  {%- endif -%}
+
+  {%- comment -%} Only show text if NO image OR video is selected {%- endcomment -%}
+  {%- if section.settings.image == blank and section.settings.video == blank -%}
+    <div class="hero-gsap-bg" style="background: linear-gradient(135deg, #111 0%, #333 100%);"></div>
+    <div class="hero-gsap-content">
+      {%- if section.settings.text != blank -%}
+        <h1 class="hero-gsap-text">{{ section.settings.text | escape }}</h1>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+
+</div>
+
+<!-- Load GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js" defer></script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", (event) => {
+    // Wait for GSAP to load
+    const initHeroGSAP = () => {
+      if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
+        setTimeout(initHeroGSAP, 50);
+        return;
+      }
+      
+      gsap.registerPlugin(ScrollTrigger);
+
+      const sectionId = "#hero-gsap-{{ section.id }}";
+      
+      // 1. Fade up the main text on load (only if it exists)
+      const textEl = document.querySelector(`${sectionId} .hero-gsap-text`);
+      if(textEl) {
+        gsap.to(textEl, {
+          y: 0,
+          opacity: 1,
+          duration: 1.5,
+          ease: "power3.out",
+          delay: 0.2
+        });
+      }
+
+      // 2. Parallax background image or video (Zoom out as user scrolls down)
+      const mediaEl = document.querySelector(`${sectionId} .hero-gsap-bg, ${sectionId} .hero-gsap-video`);
+      if(mediaEl) {
+        gsap.to(mediaEl, {
+          yPercent: 20, /* move down to create parallax */
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionId,
+            start: "top top", 
+            end: "bottom top",
+            scrub: true
+          }
+        });
+      }
+    };
+
+    initHeroGSAP();
+  });
+</script>
+
+{% schema %}
+{
+  "name": "About Hero (GSAP)",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Background Video",
+      "info": "Overrides image if provided. Text will be hidden if media is present."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Background Image",
+      "info": "Text will be hidden if media is present."
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Placeholder Hero Text",
+      "default": "Create for Creators",
+      "info": "This text only shows if NO image or video is selected."
+    }
+  ],
+  "presets": [
+    {
+      "name": "About Hero (GSAP)"
+    }
+  ]
+}
+{% endschema %}

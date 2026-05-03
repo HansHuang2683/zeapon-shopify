@@ -1,0 +1,73 @@
+{
+    "sections": {
+        "main": {
+            "type": "main-page-shipping-policy",
+            "blocks": {
+                "text_1": {
+                    "type": "text_block",
+                    "settings": {
+                        "title": "ORDER CONFIRMATION",
+                        "text": "<p>After placing your order, you will receive a confirmation email listing the items ordered and your shipping information. Please review these details (country, street number, company name, unit...) and contact us immediately if there are any errors. If you haven't received the confirmation email within 24 hours, please check your spam folder before contacting us.<\/p>",
+                        "title_alignment": "center",
+                        "text_alignment": "center"
+                    }
+                },
+                "text_2": {
+                    "type": "text_block",
+                    "settings": {
+                        "title": "SHIPPING",
+                        "text": "<p>Shipping Providers: USPS, UPS, DHL, YunExpress, Yanwen, SF Express, and other local EMS (Express Mail Service) providers, among others.<\/p><p>We endeavor to process all orders within 1-2 business days of receipt, but during peak times it may take longer (holiday periods, major sales, etc...).<\/p><p>You will receive a notification email with a tracking number once your order has been shipped.<\/p>",
+                        "title_alignment": "center",
+                        "text_alignment": "center"
+                    }
+                },
+                "table_1": {
+                    "type": "table_block",
+                    "settings": {
+                        "table_html": "<table>\n  <thead>\n    <tr>\n      <th>SHIPPING METHOD<\/th>\n      <th>DELIVERY TIME<\/th>\n      <th>SHIPPING FEE<\/th>\n    <\/tr>\n  <\/thead>\n  <tbody>\n    <tr>\n      <td>Standard Shipping<\/td>\n      <td>2-7 business days (Items in stock in the US and Germany)<\/td>\n      <td>$5.99 (Free shipping for orders over $79)<\/td>\n    <\/tr>\n    <tr>\n      <td>Standard Shipping<\/td>\n      <td>12-14 business days (Items not in stock in the US and Germany)<\/td>\n      <td>$5.99 (Free shipping for orders over $79)<\/td>\n    <\/tr>\n  <\/tbody>\n<\/table>"
+                    }
+                },
+                "text_3": {
+                    "type": "text_block",
+                    "settings": {
+                        "title": "TRACKING",
+                        "text": "<p>After your order is successfully placed, you will receive an order confirmation email to confirm your order details. Once your item is shipped, you will receive a shipping confirmation email containing your order number, carrier information, order date and time, order status, and tracking numbers for shipped items. You can track your items on the official website of the carrier after 48 hours.<\/p><p>Once the packages arrive in your country, local postal services take over the delivery. This means you can track your package on the website of your local postal service using the same tracking number. If the tracking indicates that the package could not be delivered for any reason, please contact your local post office first to obtain further information. As they handle your package, they may have information that we don't.<\/p><p>If you encounter any issues tracking your package, please email us at <strong>service@ulanzi.com<\/strong>. We are here to assist you!<\/p><p>Please note that the tracking is active for 60 days, so we won't be able to assist you if you contact us after this period.<\/p>",
+                        "title_alignment": "center",
+                        "text_alignment": "center"
+                    }
+                },
+                "table_2": {
+                    "type": "table_block",
+                    "settings": {
+                        "title": "COUNTRIES AND REGIONS FOR DELIVERY",
+                        "table_html": "<table>\n  <thead>\n    <tr>\n      <th>CONTINENT<\/th>\n      <th>COUNTRY & REGION<\/th>\n    <\/tr>\n  <\/thead>\n  <tbody>\n    <tr>\n      <td>Europe<\/td>\n      <td>Austria, Belgium, Croatia, Czechia, Denmark, Finland, Estonia, France, Germany, Greece, Hungary, Ireland, Italy, Latvia, Lithuania, Liechtenstein, Netherlands, Poland, Portugal, Romania, Slovakia, Slovenia, Spain, Luxembourg, Sweden, Switzerland, United Kingdom, Bulgaria<\/td>\n    <\/tr>\n    <tr>\n      <td>North America<\/td>\n      <td>Canada, United States (Except Alaska, Guam, Hawaii, Marshall Islands, Northern Mariana Islands, Puerto Rico, Rhode Island, U.S Virgin Islands, Armed Forces Americas, Armed Forces Europe, Armed Forces Pacific)<\/td>\n    <\/tr>\n    <tr>\n      <td>Asia<\/td>\n      <td>Hong Kong SAR, Japan, Singapore<\/td>\n    <\/tr>\n    <tr>\n      <td>Oceania<\/td>\n      <td>Australia, New Zealand (Except Chatham Islands)<\/td>\n    <\/tr>\n  <\/tbody>\n<\/table>"
+                    }
+                },
+                "text_5": {
+                    "type": "text_block",
+                    "settings": {
+                        "title": "",
+                        "text": "<p>Most orders are shipped from our warehouses in Germany and the United States, and are not subject to any additional customs duties. In the event that customs fees do apply, please contact us and we will assist you in handling the taxes. (<strong>Notice: We will charge tariffs for orders shipped to the United Kingdom, European Union, as these are not tax-free zones.<\/strong>)<\/p>",
+                        "title_alignment": "center",
+                        "text_alignment": "center"
+                    }
+                }
+            },
+            "block_order": [
+                "text_1",
+                "text_2",
+                "table_1",
+                "text_3",
+                "table_2",
+                "text_5"
+            ],
+            "settings": {
+                "title": "Shipping Policy",
+                "description": "<p>Our goal is to provide you with the best shipping options, no matter where you live. We deliver to hundreds of customers worldwide every day and strive to offer you a service of the highest level.<\/p>"
+            }
+        }
+    },
+    "order": [
+        "main"
+    ]
+}

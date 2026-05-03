@@ -1,0 +1,287 @@
+<style>
+  .stats-gsap-wrapper {
+    position: relative;
+    padding: 10rem 2rem;
+    background-color: #f8f8f8; /* Light theme background */
+    color: rgb(var(--color-foreground));
+    overflow: hidden;
+  }
+
+  .stats-gsap-bg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.15; /* faint map background */
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Modified to 1170px width */
+  .stats-gsap-container {
+    position: relative;
+    z-index: 2;
+    max-width: 1170px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .stats-gsap-heading {
+    font-size: clamp(2.4rem, 4vw, 3.6rem);
+    font-weight: 700;
+    color: rgb(var(--color-foreground)); /* Dark text */
+    margin-bottom: 6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  .stats-gsap-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4rem;
+  }
+
+  @media screen and (min-width: 750px) {
+    .stats-gsap-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+  }
+
+  .stats-gsap-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  .stats-number-wrapper {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+  }
+
+  .stats-gsap-number {
+    font-size: clamp(5rem, 8vw, 8rem);
+    font-weight: 800;
+    line-height: 1;
+    color: #e91d24; /* Ulanzi red accent */
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stats-gsap-unit {
+    font-size: clamp(3rem, 5vw, 5rem);
+    font-weight: 800;
+    color: #e91d24;
+    margin-left: 2px;
+  }
+
+  .stats-gsap-label {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: rgba(var(--color-foreground), 0.8);
+    margin-top: 1rem;
+    letter-spacing: 0.05em;
+  }
+</style>
+
+<div class="stats-gsap-wrapper" id="stats-section-{{ section.id }}">
+  
+  {%- if section.settings.bg_image != blank -%}
+    <img 
+      class="stats-gsap-bg" 
+      src="{{ section.settings.bg_image | image_url: width: 1600 }}" 
+      alt="World Map Background"
+      loading="lazy"
+    >
+  {%- endif -%}
+
+  <div class="stats-gsap-container">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="stats-gsap-heading">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+
+    <div class="stats-gsap-grid">
+      
+      <!-- Stat 1 -->
+      <div class="stats-gsap-item">
+        <div class="stats-number-wrapper">
+          <span class="stats-gsap-number" data-target="{{ section.settings.number_1 }}">0</span>
+        </div>
+        <div class="stats-gsap-label">{{ section.settings.label_1 | escape }}</div>
+      </div>
+
+      <!-- Stat 2 -->
+      <div class="stats-gsap-item">
+        <div class="stats-number-wrapper">
+          <span class="stats-gsap-number" data-target="{{ section.settings.number_2 }}">0</span>
+        </div>
+        <div class="stats-gsap-label">{{ section.settings.label_2 | escape }}</div>
+      </div>
+
+      <!-- Stat 3 -->
+      <div class="stats-gsap-item">
+        <div class="stats-number-wrapper">
+          <span class="stats-gsap-number" data-target="{{ section.settings.number_3 }}">0</span>
+        </div>
+        <div class="stats-gsap-label">{{ section.settings.label_3 | escape }}</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    
+    const initStatsGSAP = () => {
+      if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
+        setTimeout(initStatsGSAP, 50);
+        return;
+      }
+
+      const sectionId = "#stats-section-{{ section.id }}";
+      
+      // 1. Fade up the heading
+      gsap.to(`${sectionId} .stats-gsap-heading`, {
+        scrollTrigger: {
+          trigger: sectionId,
+          start: "top 70%"
+        },
+        y: 0,
+        opacity: 1,
+        duration: 0.8,
+        ease: "power2.out"
+      });
+
+      // 2. Stagger fade in the items and count up the numbers
+      const items = document.querySelectorAll(`${sectionId} .stats-gsap-item`);
+      
+      items.forEach((item, index) => {
+        const numberEl = item.querySelector('.stats-gsap-number');
+        const targetValue = parseInt(numberEl.getAttribute('data-target'), 10);
+
+        let tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: sectionId,
+            start: "top 60%"
+          }
+        });
+
+        tl.to(item, {
+          y: 0,
+          opacity: 1,
+          duration: 0.6,
+          ease: "back.out(1.2)",
+          delay: index * 0.2
+        })
+        .to(numberEl, {
+          innerText: targetValue,
+          duration: 2,
+          snap: { innerText: 1 }, 
+          ease: "power1.out",
+          onUpdate: function() {
+            numberEl.innerHTML = Math.ceil(numberEl.innerText);
+          }
+        }, "-=0.2"); 
+      });
+
+      // 3. Subtle background parallax
+      const bgImg = document.querySelector(`${sectionId} .stats-gsap-bg`);
+      if(bgImg) {
+        gsap.to(bgImg, {
+          yPercent: 10,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionId,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: true
+          }
+        });
+      }
+    };
+
+    initStatsGSAP();
+  });
+</script>
+
+{% schema %}
+{
+  "name": "About Stats (GSAP)",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "bg_image",
+      "label": "Background Map Image"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section Heading",
+      "default": "Ulanzi Today"
+    },
+    {
+      "type": "header",
+      "content": "Statistic 1"
+    },
+    {
+      "type": "number",
+      "id": "number_1",
+      "label": "Target Number",
+      "default": 10
+    },
+    {
+      "type": "text",
+      "id": "label_1",
+      "label": "Label & Unit",
+      "default": "M+ Users"
+    },
+    {
+      "type": "header",
+      "content": "Statistic 2"
+    },
+    {
+      "type": "number",
+      "id": "number_2",
+      "label": "Target Number",
+      "default": 100
+    },
+    {
+      "type": "text",
+      "id": "label_2",
+      "label": "Label & Unit",
+      "default": "+ Countries"
+    },
+    {
+      "type": "header",
+      "content": "Statistic 3"
+    },
+    {
+      "type": "number",
+      "id": "number_3",
+      "label": "Target Number",
+      "default": 600
+    },
+    {
+      "type": "text",
+      "id": "label_3",
+      "label": "Label & Unit",
+      "default": "+ Patents"
+    }
+  ],
+  "presets": [
+    {
+      "name": "About Stats (GSAP)"
+    }
+  ]
+}
+{% endschema %}

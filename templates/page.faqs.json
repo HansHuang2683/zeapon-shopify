@@ -1,0 +1,50 @@
+{
+    "sections": {
+        "main": {
+            "type": "main-page-faqs",
+            "blocks": {
+                "faq_1": {
+                    "type": "accordion",
+                    "settings": {
+                        "question": "What is the warranty policy for Ulanzi products?",
+                        "answer": "<p>Ulanzi offers a 1-year limited warranty on most of our products. This covers manufacturing defects but does not cover damage caused by misuse or normal wear and tear. Please refer to our Warranty Policy page for detailed terms and conditions.<\/p>"
+                    }
+                },
+                "faq_2": {
+                    "type": "accordion",
+                    "settings": {
+                        "question": "How long does shipping take?",
+                        "answer": "<p>Standard shipping usually takes 2-7 business days for in-stock items delivered to the US and Germany. For items not in stock in these regions, shipping can take 12-14 business days. Please refer to our Shipping Policy for complete details.<\/p>"
+                    }
+                },
+                "faq_3": {
+                    "type": "accordion",
+                    "settings": {
+                        "question": "Can I cancel my order?",
+                        "answer": "<p>If your order has not yet been processed or shipped, you may cancel it. Please contact our support team at service@ulanzi.com immediately if you wish to do so. Once the order has shipped, it cannot be canceled, but you may return it according to our Return Policy.<\/p>"
+                    }
+                },
+                "faq_4": {
+                    "type": "accordion",
+                    "settings": {
+                        "question": "Do you ship internationally?",
+                        "answer": "<p>Yes, we ship to many countries worldwide, including most of Europe, North America, Asia, and Oceania. You can see the full list of supported regions on our Shipping Policy page.<\/p>"
+                    }
+                }
+            },
+            "block_order": [
+                "faq_1",
+                "faq_2",
+                "faq_3",
+                "faq_4"
+            ],
+            "settings": {
+                "title": "Frequently Asked Questions",
+                "description": "<p>Find quick answers to common questions about our products, shipping, returns, and more below.<\/p>"
+            }
+        }
+    },
+    "order": [
+        "main"
+    ]
+}

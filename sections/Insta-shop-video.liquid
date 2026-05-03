@@ -1,0 +1,301 @@
+<style>
+  .isv-section { padding: 50px 0; }
+  .isv-title { text-align: center; margin-bottom: 40px; }
+  .isv-carousel-wrapper { position: relative; padding: 0 50px; }
+  .isv-container {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+    gap: 20px; padding: 20px 0; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .isv-container::-webkit-scrollbar { display: none; }
+  .isv-item {
+    flex: 0 0 220px; scroll-snap-align: start; position: relative;
+    border-radius: 12px; overflow: hidden; aspect-ratio: 9 / 16;
+    background-color: #f0f0f0;
+  }
+  .isv-thumbnail-link { display: block; width: 100%; height: 100%; cursor: pointer; }
+  /* This class applies to both the <img> and <video> elements */
+  .isv-media {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform 0.3s ease;
+  }
+  .isv-item:hover .isv-media {
+    transform: scale(1.05);
+  }
+  .isv-play-icon-overlay { /* Separate overlay for external videos */
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%); width: 50px; height: 50px;
+    background-color: rgba(0, 0, 0, 0.5); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  .isv-play-icon-overlay svg { width: 24px; height: 24px; fill: white; }
+  .isv-quick-shop {
+    position: absolute; top: 15px; right: 15px;
+    background-color: rgba(255, 255, 255, 0.8); color: black;
+    border: none; border-radius: 50%; width: 36px; height: 36px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    z-index: 5; transition: all 0.3s;
+  }
+  .isv-quick-shop:hover { background-color: white; transform: scale(1.1); }
+  .isv-quick-shop svg { width: 18px; height: 18px; fill: black; }
+  
+  .isv-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    background-color: rgba(255, 255, 255, 0.9); border: none;
+    border-radius: 50%; width: 40px; height: 40px; cursor: pointer;
+    z-index: 10; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: none;
+  }
+  .isv-arrow.isv-arrow--prev { left: 5px; }
+  .isv-arrow.isv-arrow--next { right: 5px; }
+  .isv-arrow svg { width: 16px; height: 16px; }
+
+  .isv-modal {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background-color: rgba(0, 0, 0, 0.85); display: none;
+    align-items: center; justify-content: center;
+    z-index: 1001; opacity: 0; transition: opacity 0.3s ease;
+  }
+  .isv-modal.is-open { display: flex; opacity: 1; }
+  .isv-modal__content { position: relative; width: 90vw; height: auto; max-width: 500px; aspect-ratio: 9 / 16; }
+  .isv-modal__player { width: 100%; height: 100%; border: none; border-radius: 12px; background: #000; }
+  .isv-modal__close {
+    position: absolute; top: -10px; right: -30px; background: transparent;
+    color: white; border: none; font-size: 30px; cursor: pointer;
+  }
+   @media(max-width: 767px) {
+    .isv-carousel-wrapper { padding: 0 10px; }
+    .isv-arrow { display: none !important; }
+    .isv-modal__content { width: 90vw; height: auto; }
+    .isv-modal__close { top: 10px; right: 10px; background-color: rgba(0,0,0,0.5); width: 30px; height: 30px; border-radius: 50%; line-height: 30px; font-size: 20px; text-align: center;}
+  }
+
+</style>
+
+<div class="isv-section container-1170">
+  <h2 class="isv-title h2">{{ section.settings.title }}</h2>
+  <div class="isv-carousel-wrapper">
+    <button class="isv-arrow isv-arrow--prev" aria-label="Previous"><svg viewBox="0 0 20 20"><path d="M12.95 15.95c.2.2.2.51 0 .71a.5.5 0 01-.71 0l-5-5a.5.5 0 010-.71l5-5a.5.5 0 01.71.71L8.31 11l4.64 4.95z"/></svg></button>
+    <div class="isv-container">
+      {%- for block in section.blocks -%}
+        <div class="isv-item">
+          {% if block.settings.linked_product != blank %}
+            <button type="button" 
+                    title="Quick view"
+                    class="isv-quick-shop quickview-icon" 
+                    data-open-quick-view-popup
+                    data-product-handle="{{ block.settings.linked_product.handle }}">
+              <span class="visually-hidden">Quick view</span>
+              <svg aria-hidden="true" focusable="false" role="presentation" class="icon icon-eyes" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 511.999 511.999"><path d=" M508.745,246.041c-4.574-6.257-113.557-153.206-252.748-153.206S7.818,239.784,3.249,246.035 c-4.332,5.936-4.332,13.987,0,19.923c4.569,6.257,113.557,153.206,252.748,153.206s248.174-146.95,252.748-153.201 C513.083,260.028,513.083,251.971,508.745,246.041z M255.997,385.406c-102.529,0-191.33-97.533-217.617-129.418 c26.253-31.913,114.868-129.395,217.617-129.395c102.524,0,191.319,97.516,217.617,129.418 C447.361,287.923,358.746,385.406,255.997,385.406z"></path><path d="M255.997,154.725c-55.842,0-101.275,45.433-101.275,101.275s45.433,101.275,101.275,101.275  s101.275-45.433,101.275-101.275S311.839,154.725,255.997,154.725z M255.997,323.516c-37.23,0-67.516-30.287-67.516-67.516 s30.287-67.516,67.516-67.516s67.516,30.287,67.516,67.516S293.227,323.516,255.997,323.516z"></path></svg>
+            </button>
+          {% endif %}
+          
+          {%- liquid
+            assign video_to_play = ""
+            assign source_type = ""
+            if block.settings.shopify_video != blank
+              assign video_to_play = block.settings.shopify_video.sources[0].url
+              assign source_type = "hosted_mp4"
+            elsif block.settings.external_video_url != blank
+              assign video_to_play = block.settings.external_video_url
+              assign source_type = "external"
+            endif
+          -%}
+          
+          <a class="isv-thumbnail-link" 
+             href="{{ video_to_play }}" 
+             data-video-source="{{ source_type }}"
+             aria-haspopup="dialog">
+            {%- assign thumbnail = block.settings.thumbnail_image | default: block.settings.shopify_video.preview_image -%}
+            
+            {% if source_type == "hosted_mp4" %}
+              <video class="isv-media" 
+                     src="{{ video_to_play }}" 
+                     poster="{{ thumbnail | image_url: width: 440 }}"
+                     muted loop playsinline
+                     data-autoplay-video>
+              </video>
+            {% else %}
+              {% if thumbnail != blank %}
+                <img src="{{ thumbnail | image_url: width: 440 }}" class="isv-media" loading="lazy" width="220" height="391">
+              {% else %}
+                 <div class="isv-media" style="background:#e8e8e8;display:flex;align-items:center;justify-content:center;">Add Thumbnail</div>
+              {% endif %}
+              <div class="isv-play-icon-overlay"><svg viewBox="0 0 384 512"><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></div>
+            {% endif %}
+          </a>
+        </div>
+      {%- endfor -%}
+    </div>
+    <button class="isv-arrow isv-arrow--next" aria-label="Next"><svg viewBox="0 0 20 20"><path d="M7.05 4.05a.5.5 0 01.71 0l5 5a.5.5 0 010 .71l-5 5a.5.5 0 01-.71-.71L11.69 11 7.05 6.36a.5.5 0 010-.71z"/></svg></button>
+  </div>
+</div>
+
+<div id="isv-modal" class="isv-modal">
+  <div class="isv-modal__content">
+    <button class="isv-modal__close" aria-label="Close">&times;</button>
+    <div id="isv-modal-player" class="isv-modal__player"></div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const sectionId = '{{ section.id }}';
+  const wrapper = document.querySelector(`#shopify-section-${sectionId} .isv-carousel-wrapper`);
+  if (!wrapper) return;
+  
+  // Carousel Logic
+  const container = wrapper.querySelector('.isv-container');
+  const prevBtn = wrapper.querySelector('.isv-arrow--prev');
+  const nextBtn = wrapper.querySelector('.isv-arrow--next');
+  // ... (Carousel logic remains the same)
+
+  function updateArrows() {
+    const isScrollable = container.scrollWidth > container.clientWidth;
+    if (!isScrollable) {
+        prevBtn.style.display = 'none';
+        nextBtn.style.display = 'none';
+        return;
+    }
+    const scrollLeft = container.scrollLeft;
+    const maxScroll = container.scrollWidth - container.clientWidth;
+    prevBtn.style.display = scrollLeft > 1 ? 'flex' : 'none';
+    nextBtn.style.display = scrollLeft < maxScroll - 1 ? 'flex' : 'none';
+  }
+  
+  function scroll(direction) {
+    const itemWidth = container.querySelector('.isv-item')?.offsetWidth || 240;
+    container.scrollBy({ left: direction * (itemWidth), behavior: 'smooth' });
+  }
+
+  setTimeout(updateArrows, 100);
+  window.addEventListener('resize', updateArrows);
+  nextBtn.addEventListener('click', () => scroll(1));
+  prevBtn.addEventListener('click', () => scroll(-1));
+  container.addEventListener('scroll', updateArrows);
+
+
+  // Modal Popup Logic
+  const modal = document.getElementById('isv-modal');
+  const modalPlayer = document.getElementById('isv-modal-player');
+  const modalClose = modal.querySelector('.isv-modal__close');
+  
+  document.querySelectorAll(`#shopify-section-${sectionId} .isv-thumbnail-link`).forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const videoUrl = link.href;
+      const videoSource = link.dataset.videoSource;
+      let playerHtml = '';
+
+      if (videoSource === 'hosted_mp4') {
+        playerHtml = `<video src="${videoUrl}" class="isv-modal__player" autoplay playsinline controls loop></video>`;
+        modalPlayer.innerHTML = playerHtml;
+        const videoElement = modalPlayer.querySelector('video');
+        if (videoElement) {
+          videoElement.play();
+        }
+      } else { 
+        let embedUrl = videoUrl;
+        if (videoUrl.includes('instagram.com/reel/')) { embedUrl = `${videoUrl.split('?')[0]}embed/`; }
+        else if (videoUrl.includes('youtube.com') || videoUrl.includes('youtu.be')) {
+          const videoIdMatch = videoUrl.match(/(?:v=|v\/|embed\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+          if (videoIdMatch && videoIdMatch[1]) { embedUrl = `https://www.youtube.com/embed/${videoIdMatch[1]}?autoplay=1&mute=1`; }
+        }
+        playerHtml = `<iframe src="${embedUrl}" class="isv-modal__player" allow="autoplay; fullscreen" allowfullscreen frameborder="0"></iframe>`;
+        modalPlayer.innerHTML = playerHtml;
+      }
+      
+      modal.classList.add('is-open');
+    });
+  });
+
+  function closeModal() {
+    modal.classList.remove('is-open');
+    modalPlayer.innerHTML = '';
+  }
+  
+  modalClose.addEventListener('click', closeModal);
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+  // NEW: On-Page Autoplay Logic
+  const autoplayVideos = document.querySelectorAll(`#shopify-section-${sectionId} [data-autoplay-video]`);
+  const observerOptions = {
+    root: null,
+    rootMargin: '0px',
+    threshold: 0.2
+  };
+
+  const autoplayObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.play().catch(e => console.log("Autoplay was prevented by the browser."));
+      } else {
+        entry.target.pause();
+      }
+    });
+  }, observerOptions);
+
+  autoplayVideos.forEach(video => {
+    autoplayObserver.observe(video);
+  });
+});
+</script>
+
+{% schema %}
+{
+  "name": "Instagram Shopping Video",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section Title",
+      "default": "Shop Our Instagram"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "reel_item",
+      "name": "Reel Video",
+      "limit": 12,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "thumbnail_image",
+          "label": "Custom Thumbnail",
+          "info": "Overrides the video's default preview image."
+        },
+        {
+          "type": "video",
+          "id": "shopify_video",
+          "label": "Shopify Hosted Video",
+          "info": "REQUIRED for on-page autoplay. This is the top priority."
+        },
+        {
+          "type": "url",
+          "id": "external_video_url",
+          "label": "Instagram/YouTube URL",
+          "info": "Use as a fallback if not using a Shopify video (no on-page autoplay)."
+        },
+        {
+          "type": "product",
+          "id": "linked_product",
+          "label": "Link to Product"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Instagram Shopping Video",
+      "blocks": [
+        { "type": "reel_item" },
+        { "type": "reel_item" },
+        { "type": "reel_item" },
+        { "type": "reel_item" },
+        { "type": "reel_item" }
+      ]
+    }
+  ]
+}
+{% endschema %}
